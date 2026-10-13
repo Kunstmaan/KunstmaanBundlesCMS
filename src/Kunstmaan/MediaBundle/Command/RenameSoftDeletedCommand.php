@@ -56,7 +56,7 @@ final class RenameSoftDeletedCommand extends Command
                 $handler = $this->mediaManager->getHandler($media);
                 if ($media->isDeleted() && $media->getLocation() === 'local' && $handler instanceof FileHandler) {
                     $oldFileUrl = $media->getUrl();
-                    $newFileName = ($original ? $media->getOriginalFilename() : uniqid() . '.' . pathinfo($oldFileUrl, PATHINFO_EXTENSION));
+                    $newFileName = ($original ? $handler->getFileName($media) : uniqid() . '.' . pathinfo($oldFileUrl, PATHINFO_EXTENSION));
                     $newFileUrl = \dirname($oldFileUrl) . '/' . $newFileName;
                     $fileRenameQueue[] = [$oldFileUrl, $newFileUrl, $handler];
                     $media->setUrl($newFileUrl);
