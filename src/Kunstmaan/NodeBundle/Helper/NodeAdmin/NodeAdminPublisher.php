@@ -215,6 +215,13 @@ class NodeAdminPublisher
             ->findOneBy(['nodeTranslation' => $nodeTranslation]);
 
         if (!\is_null($queuedNodeTranslationAction)) {
+            $requiredPermission = QueuedNodeTranslationAction::ACTION_UNPUBLISH === $queuedNodeTranslationAction->getAction()
+                ? PermissionMap::PERMISSION_UNPUBLISH
+                : PermissionMap::PERMISSION_PUBLISH;
+            if (false === $this->authorizationChecker->isGranted($requiredPermission, $nodeTranslation->getNode())) {
+                throw new AccessDeniedException();
+            }
+
             $this->em->remove($queuedNodeTranslationAction);
             $this->em->flush();
         }
