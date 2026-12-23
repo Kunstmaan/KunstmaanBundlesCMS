@@ -59,9 +59,6 @@ jobs:
                     tools: pecl,flex
                     extensions: imagick
 
-            -   name: Set correct imagick policy
-                run: sudo sed -i -e 's/<policy domain="coder" rights="none" pattern="PDF" \/>/<policy domain="coder" rights="read|write" pattern="PDF" \/>/' /etc/ImageMagick-6/policy.xml
-
             -   name: Install Composer Dependencies
                 env:
                     COMPOSER_NO_SECURITY_BLOCKING: ${{ matrix.php != '8.4' && '1' || '0' }}
