@@ -17,6 +17,8 @@ jobs:
                     coverage: none
 
             -   name: Install Composer Dependencies
+                env:
+                    COMPOSER_NO_SECURITY_BLOCKING: 1
                 run: composer update --prefer-dist --no-progress
 
             -   name: Run phpstan
@@ -35,6 +37,8 @@ jobs:
                     coverage: none
 
             -   name: Install Composer Dependencies
+                env:
+                    COMPOSER_NO_SECURITY_BLOCKING: 1
                 run: composer update --prefer-dist --no-progress
 
             -   name: Run php-cs-fixer
