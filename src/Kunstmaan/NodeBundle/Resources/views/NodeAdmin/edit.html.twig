@@ -18,9 +18,11 @@
                     |raw
                 }}
             {% endif %}
-            <a href="{{ path('KunstmaanNodeBundle_nodes_unschedule_publish', { 'id': node.id}) }}" class="btn btn-warning btn--raise-on-hover alert__action">
-                {{ 'kuma_node.status.button.schedulle_cancel'|trans() }}
-            </a>
+            {% if is_granted(queuedNodeTranslationAction.action == 'unpublish' ? 'UNPUBLISH' : 'PUBLISH', node) %}
+                <a href="{{ path('KunstmaanNodeBundle_nodes_unschedule_publish', { 'id': node.id}) }}" class="btn btn-warning btn--raise-on-hover alert__action">
+                    {{ 'kuma_node.status.button.schedulle_cancel'|trans() }}
+                </a>
+            {% endif %}
         </div>
     {% endif %}
     {% if form_has_errors_recursive(form) %}
