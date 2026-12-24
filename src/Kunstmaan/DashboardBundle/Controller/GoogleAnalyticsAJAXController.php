@@ -38,9 +38,11 @@ final class GoogleAnalyticsAJAXController extends AbstractController
         $this->translator = $translator;
     }
 
-    #[Route(path: '/updateData', name: 'KunstmaanDashboardBundle_analytics_update')]
+    #[Route(path: '/updateData', name: 'KunstmaanDashboardBundle_analytics_update', methods: ['POST'])]
     public function runUpdateAction(Request $request)
     {
+        $this->denyAccessUnlessCsrfTokenValid($request);
+
         $configId = $request->query->get('configId');
         $segmentId = $request->query->get('segmentId');
 
@@ -111,6 +113,8 @@ final class GoogleAnalyticsAJAXController extends AbstractController
     #[Route(path: '/accounts/', name: 'kunstmaan_dashboard_ajax_accounts')]
     public function getAccountsAction(Request $request)
     {
+        $this->denyAccessUnlessGranted('ROLE_SUPER_ADMIN');
+
         $configId = $request->query->get('configId');
         if ($configId) {
             $this->analyticsConfig->init($configId);
@@ -121,10 +125,13 @@ final class GoogleAnalyticsAJAXController extends AbstractController
         return new JsonResponse($accounts, 200, ['Content-Type' => 'application/json']);
     }
 
-    #[Route(path: '/account/save', name: 'kunstmaan_dashboard_ajax_account_save')]
+    #[Route(path: '/account/save', name: 'kunstmaan_dashboard_ajax_account_save', methods: ['POST'])]
     public function saveAccountAction(Request $request)
     {
-        $accountId = $request->query->get('id');
+        $this->denyAccessUnlessGranted('ROLE_SUPER_ADMIN');
+        $this->denyAccessUnlessCsrfTokenValid($request);
+
+        $accountId = $request->request->get('id');
         $this->analyticsConfig->saveAccountId($accountId);
 
         return new JsonResponse();
@@ -134,6 +141,8 @@ final class GoogleAnalyticsAJAXController extends AbstractController
     #[Route(path: '/properties/', name: 'kunstmaan_dashboard_ajax_properties')]
     public function getPropertiesAction(Request $request)
     {
+        $this->denyAccessUnlessGranted('ROLE_SUPER_ADMIN');
+
         $accountId = $request->query->get('accountId');
         $configId = $request->query->get('configId');
         if ($configId) {
@@ -145,10 +154,13 @@ final class GoogleAnalyticsAJAXController extends AbstractController
         return new JsonResponse($properties, 200, ['Content-Type' => 'application/json']);
     }
 
-    #[Route(path: '/property/save', name: 'kunstmaan_dashboard_ajax_property_save')]
+    #[Route(path: '/property/save', name: 'kunstmaan_dashboard_ajax_property_save', methods: ['POST'])]
     public function savePropertyAction(Request $request)
     {
-        $propertyId = $request->query->get('id');
+        $this->denyAccessUnlessGranted('ROLE_SUPER_ADMIN');
+        $this->denyAccessUnlessCsrfTokenValid($request);
+
+        $propertyId = $request->request->get('id');
         $this->analyticsConfig->savePropertyId($propertyId);
 
         return new JsonResponse();
@@ -158,6 +170,8 @@ final class GoogleAnalyticsAJAXController extends AbstractController
     #[Route(path: '/profiles/', name: 'kunstmaan_dashboard_ajax_profiles')]
     public function getProfilesAction(Request $request)
     {
+        $this->denyAccessUnlessGranted('ROLE_SUPER_ADMIN');
+
         $accountId = $request->query->get('accountId');
         $propertyId = $request->query->get('propertyId');
         $configId = $request->query->get('configId');
@@ -170,25 +184,31 @@ final class GoogleAnalyticsAJAXController extends AbstractController
         return new JsonResponse($profiles, 200, ['Content-Type' => 'application/json']);
     }
 
-    #[Route(path: '/profile/save', name: 'kunstmaan_dashboard_ajax_profile_save')]
+    #[Route(path: '/profile/save', name: 'kunstmaan_dashboard_ajax_profile_save', methods: ['POST'])]
     public function saveProfileAction(Request $request)
     {
-        $propertyId = $request->query->get('id');
+        $this->denyAccessUnlessGranted('ROLE_SUPER_ADMIN');
+        $this->denyAccessUnlessCsrfTokenValid($request);
+
+        $propertyId = $request->request->get('id');
         $this->analyticsConfig->saveProfileId($propertyId);
 
         return new JsonResponse();
     }
 
     /* =============================== CONFIG =============================== */
-    #[Route(path: '/config/save', name: 'kunstmaan_dashboard_ajax_config_save')]
+    #[Route(path: '/config/save', name: 'kunstmaan_dashboard_ajax_config_save', methods: ['POST'])]
     public function saveConfigAction(Request $request)
     {
+        $this->denyAccessUnlessGranted('ROLE_SUPER_ADMIN');
+        $this->denyAccessUnlessCsrfTokenValid($request);
+
         // get params
-        $configId = $request->query->get('configId');
-        $accountId = $request->query->get('accountId');
-        $propertyId = $request->query->get('propertyId');
-        $profileId = $request->query->get('profileId');
-        $disableGoals = $request->query->get('disableGoals');
+        $configId = $request->request->get('configId');
+        $accountId = $request->request->get('accountId');
+        $propertyId = $request->request->get('propertyId');
+        $profileId = $request->request->get('profileId');
+        $disableGoals = $request->request->get('disableGoals');
 
         // edit the config
         $config = $this->em->getRepository(AnalyticsConfig::class)->find($configId);
@@ -218,11 +238,14 @@ final class GoogleAnalyticsAJAXController extends AbstractController
         return new JsonResponse();
     }
 
-    #[Route(path: '/config/remove', name: 'kunstmaan_dashboard_ajax_config_remove')]
+    #[Route(path: '/config/remove', name: 'kunstmaan_dashboard_ajax_config_remove', methods: ['POST'])]
     public function removeConfigAction(Request $request)
     {
+        $this->denyAccessUnlessGranted('ROLE_SUPER_ADMIN');
+        $this->denyAccessUnlessCsrfTokenValid($request);
+
         // get params
-        $configId = $request->query->get('configId');
+        $configId = $request->request->get('configId');
 
         // edit the config
         $config = $this->em->getRepository(AnalyticsConfig::class)->find($configId);
@@ -235,6 +258,8 @@ final class GoogleAnalyticsAJAXController extends AbstractController
     #[Route(path: '/config/get', name: 'kunstmaan_dashboard_ajax_config_get')]
     public function getConfigAction(Request $request)
     {
+        $this->denyAccessUnlessGranted('ROLE_SUPER_ADMIN');
+
         $config = $this->em->getRepository(AnalyticsConfig::class)->findFirst();
         $accountId = $config->getAccountId();
 
@@ -248,15 +273,18 @@ final class GoogleAnalyticsAJAXController extends AbstractController
     }
 
     /* =============================== SEGMENT =============================== */
-    #[Route(path: '/segment/add/', name: 'kunstmaan_dashboard_ajax_segment_add')]
+    #[Route(path: '/segment/add/', name: 'kunstmaan_dashboard_ajax_segment_add', methods: ['POST'])]
     public function addSegmentAction(Request $request)
     {
-        $configId = $request->query->get('configId');
+        $this->denyAccessUnlessGranted('ROLE_SUPER_ADMIN');
+        $this->denyAccessUnlessCsrfTokenValid($request);
+
+        $configId = $request->request->get('configId');
 
         // create a new segment
         $segment = new AnalyticsSegment();
-        $query = $request->query->get('query');
-        $name = $request->query->get('name');
+        $query = $request->request->get('query');
+        $name = $request->request->get('name');
         $segment->setQuery($query);
         $segment->setName($name);
 
@@ -273,21 +301,27 @@ final class GoogleAnalyticsAJAXController extends AbstractController
         return new JsonResponse();
     }
 
-    #[Route(path: '/segment/delete', name: 'kunstmaan_dashboard_ajax_segment_delete')]
+    #[Route(path: '/segment/delete', name: 'kunstmaan_dashboard_ajax_segment_delete', methods: ['POST'])]
     public function deleteSegmentAction(Request $request)
     {
-        $id = $request->query->get('id');
+        $this->denyAccessUnlessGranted('ROLE_SUPER_ADMIN');
+        $this->denyAccessUnlessCsrfTokenValid($request);
+
+        $id = $request->request->get('id');
         $this->em->getRepository(AnalyticsSegment::class)->deleteSegment($id);
 
         return new JsonResponse();
     }
 
-    #[Route(path: '/segment/edit', name: 'kunstmaan_dashboard_ajax_segment_edit')]
+    #[Route(path: '/segment/edit', name: 'kunstmaan_dashboard_ajax_segment_edit', methods: ['POST'])]
     public function editSegmentAction(Request $request)
     {
-        $id = $request->query->get('id');
-        $query = $request->query->get('query');
-        $name = $request->query->get('name');
+        $this->denyAccessUnlessGranted('ROLE_SUPER_ADMIN');
+        $this->denyAccessUnlessCsrfTokenValid($request);
+
+        $id = $request->request->get('id');
+        $query = $request->request->get('query');
+        $name = $request->request->get('name');
         $segment = $this->em->getRepository(AnalyticsSegment::class)->find($id);
         $segment->setName($name);
         $segment->setQuery($query);
@@ -295,5 +329,12 @@ final class GoogleAnalyticsAJAXController extends AbstractController
         $this->em->flush();
 
         return new JsonResponse();
+    }
+
+    private function denyAccessUnlessCsrfTokenValid(Request $request): void
+    {
+        if (!$this->isCsrfTokenValid('google-analytics', $request->request->get('token'))) {
+            throw $this->createAccessDeniedException('Invalid CSRF token.');
+        }
     }
 }

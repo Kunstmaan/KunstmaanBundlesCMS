@@ -4,6 +4,7 @@ $(function () {
     var propertyId = $('#property_id').attr('data-id');
     var profileId = $('#profile_id').attr('data-id');
     var configId = $('#config_id').attr('data-id');
+    var token = $('#analytics_token').attr('data-token');
 
 
     $('#submit_save').click(function() {
@@ -16,9 +17,9 @@ $(function () {
         // get the option data
         var url = $('#path_config_save').attr('data-url');
         $.ajax({
-            type: 'get',
+            type: 'post',
             url: url,
-            data: {'profileId' : profileId, 'propertyId' : propertyId, 'accountId' : accountId, 'disableGoals' : disableGoals, 'configId' : configId},
+            data: {'profileId' : profileId, 'propertyId' : propertyId, 'accountId' : accountId, 'disableGoals' : disableGoals, 'configId' : configId, 'token' : token},
             success: function (data) {
                 // get all new segments
                 var segments = $('#segments-new').children();
@@ -37,9 +38,9 @@ $(function () {
                         // save the segment
                         var url = $('#path_segment_add').attr('data-url');
                         $.ajax({
-                            type: 'get',
+                            type: 'post',
                             url: url,
-                            data: {'query' : query, 'name' : name, 'configId' : configId},
+                            data: {'query' : query, 'name' : name, 'configId' : configId, 'token' : token},
                             success: function (data) {
                                 location.reload();
                             }
@@ -238,9 +239,9 @@ $('.segment-list-button__delete').click(function() {
     // delete the segment in the database
     var url = $('#path_segment_delete').attr('data-url');
     $.ajax({
-        type: 'get',
+        type: 'post',
         url: url,
-        data: {'id' : id},
+        data: {'id' : id, 'token' : token},
         success: function (data) {
             // fadeout the segment box
             $('#segment-list__'+id).fadeOut();
@@ -268,14 +269,14 @@ $('.segment-list-button__confirm').click(function() {
     if (query && name) {
         var url = $('#path_segment_edit').attr('data-url');
         $.ajax({
-            type: 'get',
+            type: 'post',
             url: url,
-            data: {'id' : id, 'name' : name, 'query' : query},
+            data: {'id' : id, 'name' : name, 'query' : query, 'token' : token},
             success: function (data) {
                 $('#segment-list__'+id+' .edit-view').css('display', 'none');
                 $('#segment-list__'+id+' .display-view').css('display', 'block');
-                $('#segment-list__'+id+' .display-segment-query').html(query)
-                $('#segment-list__'+id+' .display-segment-name').html(name);
+                $('#segment-list__'+id+' .display-segment-query').text(query);
+                $('#segment-list__'+id+' .display-segment-name').text(name);
             }
         });
     } else {

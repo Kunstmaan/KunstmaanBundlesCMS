@@ -62,6 +62,7 @@
     </div>
 
     <input type="hidden" id="disable-goals" data-disable-goals="{{disableGoals}}" />
+    <input type="hidden" id="analytics_token" data-token="{{ csrf_token('google-analytics') }}" />
 
 {% else %}
     {% include '@KunstmaanDashboard/GoogleAnalytics/connect.html.twig' with {'authUrl' : authUrl} %}

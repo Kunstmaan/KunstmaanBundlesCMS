@@ -1,6 +1,26 @@
 UPGRADE FROM 7.2 to 7.3
 ========================
 
+DashboardBundle
+---------------
+
+- The Google Analytics setup endpoints (`/admin/dashboard/ajax/...`) now require `ROLE_SUPER_ADMIN`, like the
+  setup screen itself. The overview data and the "Update" action of the dashboard widget stay available for all
+  admin users.
+
+- All Google Analytics routes that change data or trigger an update, including `resetProfile` and `resetProperty`,
+  only accept `POST` requests with a valid CSRF token (id `google-analytics`) in the `token` parameter. The setup
+  endpoints read their other parameters from the request body instead of the query string.
+
+  If you have overridden the `setup.html.twig` or `widget.html.twig` template in
+  `@KunstmaanDashboard/GoogleAnalytics`, add the token field to it:
+
+  ```twig
+  <input type="hidden" id="analytics_token" data-token="{{ csrf_token('google-analytics') }}" />
+  ```
+
+  Run `bin/console assets:install` after the upgrade to publish the updated javascript files.
+
 FormBundle
 -----------
 
