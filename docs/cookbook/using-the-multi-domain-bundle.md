@@ -103,7 +103,7 @@ current browser session.
 ```
     firewalls:
         main:
-            pattern: ^/([^/]*)/admin
+            pattern: ^/([^/]*/)?admin
             form_login:
                 login_path: kunstmaan_admin_login
                 check_path: kunstmaan_admin_login
