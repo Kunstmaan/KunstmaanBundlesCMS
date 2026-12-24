@@ -14,7 +14,7 @@
     ],
     "require": {
         "php": "^8.1",
-        "openspout/openspout": "^4.0",
+        "openspout/openspout": "^4.0|^5.16.1",
         "kunstmaan/admin-bundle": "^7.0",
         "kunstmaan/utilities-bundle": "^7.0",
         "pagerfanta/core": "^3.8|^4.0",

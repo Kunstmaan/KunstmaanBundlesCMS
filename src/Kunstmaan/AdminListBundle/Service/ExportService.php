@@ -6,7 +6,11 @@ use Kunstmaan\AdminListBundle\AdminList\ExportableInterface;
 use Kunstmaan\AdminListBundle\AdminList\Field;
 use Kunstmaan\AdminListBundle\Exception\ExportException;
 use OpenSpout\Common\Entity\Row;
-use OpenSpout\Writer\Common\Creator\WriterFactory;
+use OpenSpout\Common\Exception\UnsupportedTypeException;
+use OpenSpout\Writer\CSV\Writer as CSVWriter;
+use OpenSpout\Writer\ODS\Writer as ODSWriter;
+use OpenSpout\Writer\WriterInterface;
+use OpenSpout\Writer\XLSX\Writer as XLSXWriter;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Environment;
@@ -66,7 +70,7 @@ class ExportService
         $response = new StreamedResponse();
         $response->setCallback(function () use ($adminList, $format) {
             $name = 'export.' . $format;
-            $writer = WriterFactory::createFromFile($name);
+            $writer = $this->createWriter($format);
             $writer->openToBrowser($name);
 
             $row = [];
@@ -111,5 +115,15 @@ class ExportService
         });
 
         return $response;
+    }
+
+    private function createWriter(string $format): WriterInterface
+    {
+        return match (strtolower($format)) {
+            self::CSV => new CSVWriter(),
+            self::XLSX => new XLSXWriter(),
+            self::ODS => new ODSWriter(),
+            default => throw new UnsupportedTypeException(sprintf('No writers supporting the given type: "%s"', $format)),
+        };
     }
 }
