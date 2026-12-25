@@ -66,13 +66,14 @@ class DoctrineMediaListener
 
             // local media is soft-deleted or soft-delete is reverted
             $changeSet = $eventArgs->getEntityChangeSet();
-            if (isset($changeSet['deleted']) && $entity->getLocation() === 'local') {
+            $handler = $this->mediaManager->getHandler($entity);
+            if (isset($changeSet['deleted']) && $entity->getLocation() === 'local' && $handler instanceof FileHandler) {
                 $deleted = (!$changeSet['deleted'][0] && $changeSet['deleted'][1]);
                 $reverted = ($changeSet['deleted'][0] && !$changeSet['deleted'][1]);
                 if ($deleted || $reverted) {
                     $oldFileUrl = $entity->getUrl();
-                    $newFileName = ($reverted ? $entity->getOriginalFilename() : uniqid());
-                    $newFileUrl = \dirname($oldFileUrl) . '/' . $newFileName . '.' . pathinfo($oldFileUrl, PATHINFO_EXTENSION);
+                    $newFileName = ($reverted ? $handler->getFileName($entity) : uniqid() . '.' . pathinfo($oldFileUrl, PATHINFO_EXTENSION));
+                    $newFileUrl = \dirname($oldFileUrl) . '/' . $newFileName;
                     $entity->setUrl($newFileUrl);
                     $this->fileUrlMap[$newFileUrl] = $oldFileUrl;
                 }

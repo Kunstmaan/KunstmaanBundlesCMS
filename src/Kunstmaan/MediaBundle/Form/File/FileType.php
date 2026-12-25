@@ -96,9 +96,7 @@ class FileType extends AbstractType
                         [
                             'label' => 'media.form.file.originalFilename.label',
                             'required' => false,
-                            'attr' => [
-                                'readonly' => 'readonly',
-                            ],
+                            'disabled' => true,
                         ]
                     );
                     // Allow changing folder on edit

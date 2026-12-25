@@ -292,6 +292,14 @@ class FileHandler extends AbstractMediaHandler
         ];
     }
 
+    /**
+     * Returns the sanitised file name a media file is stored under, derived from its original filename.
+     */
+    public function getFileName(Media $media): string
+    {
+        return basename($this->getFilePath($media));
+    }
+
     private function getFilePath(Media $media): string
     {
         $filename = $media->getOriginalFilename();
