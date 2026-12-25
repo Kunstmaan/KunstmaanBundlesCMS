@@ -63,7 +63,7 @@ final class FormSubmissionsController extends AbstractController
     #[Route(path: '/list/{nodeTranslationId}', requirements: ['nodeTranslationId' => '\d+'], name: 'KunstmaanFormBundle_formsubmissions_list', methods: ['GET', 'POST'])]
     public function listAction(Request $request, $nodeTranslationId): Response
     {
-        $nodeTranslation = $this->em->getRepository(NodeTranslation::class)->find($nodeTranslationId);
+        $nodeTranslation = $this->getViewableNodeTranslation($nodeTranslationId);
 
         /** @var AdminList $adminList */
         $adminList = $this->container->get('kunstmaan_adminlist.factory')->createList(
@@ -86,8 +86,15 @@ final class FormSubmissionsController extends AbstractController
     #[Route(path: '/list/{nodeTranslationId}/{submissionId}', requirements: ['nodeTranslationId' => '\d+', 'submissionId' => '\d+'], name: 'KunstmaanFormBundle_formsubmissions_list_edit', methods: ['GET', 'POST'])]
     public function editAction($nodeTranslationId, $submissionId): Response
     {
-        $nodeTranslation = $this->em->getRepository(NodeTranslation::class)->find($nodeTranslationId);
-        $formSubmission = $this->em->getRepository(FormSubmission::class)->find($submissionId);
+        $nodeTranslation = $this->getViewableNodeTranslation($nodeTranslationId);
+        $formSubmission = $this->em->getRepository(FormSubmission::class)->findOneBy([
+            'id' => $submissionId,
+            'node' => $nodeTranslation->getNode(),
+        ]);
+        if (null === $formSubmission) {
+            throw $this->createNotFoundException(sprintf('No form submission found with id "%s"', $submissionId));
+        }
+
         $request = $this->container->get('request_stack')->getCurrentRequest();
         $deletableFormsubmission = $this->getParameter('kunstmaan_form.deletable_formsubmissions');
 
@@ -112,8 +119,7 @@ final class FormSubmissionsController extends AbstractController
     #[Route(path: '/export/{nodeTranslationId}.{_format}', requirements: ['nodeTranslationId' => '\d+', '_format' => 'csv|xlsx|ods'], name: 'KunstmaanFormBundle_formsubmissions_export', methods: ['GET'])]
     public function exportAction($nodeTranslationId, $_format): Response
     {
-        /** @var NodeTranslation $nodeTranslation */
-        $nodeTranslation = $this->em->getRepository(NodeTranslation::class)->find($nodeTranslationId);
+        $nodeTranslation = $this->getViewableNodeTranslation($nodeTranslationId);
         $translator = $this->container->get('translator');
 
         $configurator = new FormSubmissionExportListConfigurator($this->em, $nodeTranslation, $translator);
@@ -169,6 +175,18 @@ final class FormSubmissionsController extends AbstractController
         }
 
         return new RedirectResponse($url);
+    }
+
+    private function getViewableNodeTranslation($nodeTranslationId): NodeTranslation
+    {
+        $nodeTranslation = $this->em->getRepository(NodeTranslation::class)->find($nodeTranslationId);
+        if (null === $nodeTranslation) {
+            throw $this->createNotFoundException(sprintf('No node translation found with id "%s"', $nodeTranslationId));
+        }
+
+        $this->denyAccessUnlessGranted(PermissionMap::PERMISSION_VIEW, $nodeTranslation->getNode());
+
+        return $nodeTranslation;
     }
 
     public static function getSubscribedServices(): array
