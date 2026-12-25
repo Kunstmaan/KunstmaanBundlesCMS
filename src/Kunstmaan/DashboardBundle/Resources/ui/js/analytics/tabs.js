@@ -80,8 +80,9 @@ $(function () {
         $('.dashboard_update').html('Updating...');
         $('.dashboard_update').attr('disabled', 'disabled');
         $.ajax({
-            type: 'get',
+            type: 'post',
             url: url,
+            data: {'token' : $('#analytics_token').attr('data-token')},
             success: function (data) {
                 location.reload();
             },

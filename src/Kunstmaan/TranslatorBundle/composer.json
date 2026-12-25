@@ -19,8 +19,9 @@
     "minimum-stability": "dev",
     "require": {
         "php": "^8.2",
+        "ext-fileinfo": "*",
         "kunstmaan/adminlist-bundle": "^7.0",
-        "openspout/openspout": "^4.0"
+        "openspout/openspout": "^4.0|^5.16.1"
     },
     "require-dev": {
         "doctrine/data-fixtures": "^1.5",

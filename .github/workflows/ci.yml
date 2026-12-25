@@ -59,10 +59,12 @@ jobs:
                     tools: pecl,flex
                     extensions: imagick
 
-            -   name: Set correct imagick policy
-                run: sudo sed -i -e 's/<policy domain="coder" rights="none" pattern="PDF" \/>/<policy domain="coder" rights="read|write" pattern="PDF" \/>/' /etc/ImageMagick-6/policy.xml
+            -   name: Install Ghostscript
+                run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ghostscript
 
             -   name: Install Composer Dependencies
+                env:
+                    COMPOSER_NO_SECURITY_BLOCKING: ${{ matrix.php != '8.4' && '1' || '0' }}
                 run: composer update --prefer-dist --no-progress $COMPOSER_FLAGS
 
             -   name: Run phpunit

@@ -285,9 +285,11 @@ final class NodeAdminController extends AbstractController
     /**
      * @param int $id
      */
-    #[Route(path: '/{id}/publish', requirements: ['id' => '\d+'], name: 'KunstmaanNodeBundle_nodes_publish', methods: ['GET', 'POST'])]
+    #[Route(path: '/{id}/publish', requirements: ['id' => '\d+'], name: 'KunstmaanNodeBundle_nodes_publish', methods: ['POST'])]
     public function publishAction(Request $request, $id): RedirectResponse
     {
+        $this->denyAccessUnlessCsrfTokenValid('node-publish', $request);
+
         $this->init($request);
         $node = $this->em->getRepository(Node::class)->find($id);
 
@@ -300,9 +302,11 @@ final class NodeAdminController extends AbstractController
     /**
      * @param int $id
      */
-    #[Route(path: '/{id}/unpublish', requirements: ['id' => '\d+'], name: 'KunstmaanNodeBundle_nodes_unpublish', methods: ['GET', 'POST'])]
+    #[Route(path: '/{id}/unpublish', requirements: ['id' => '\d+'], name: 'KunstmaanNodeBundle_nodes_unpublish', methods: ['POST'])]
     public function unPublishAction(Request $request, $id): RedirectResponse
     {
+        $this->denyAccessUnlessCsrfTokenValid('node-unpublish', $request);
+
         $this->init($request);
         $node = $this->em->getRepository(Node::class)->find($id);
 
@@ -315,9 +319,11 @@ final class NodeAdminController extends AbstractController
     /**
      * @param int $id
      */
-    #[Route(path: '/{id}/unschedulepublish', requirements: ['id' => '\d+'], name: 'KunstmaanNodeBundle_nodes_unschedule_publish', methods: ['GET', 'POST'])]
+    #[Route(path: '/{id}/unschedulepublish', requirements: ['id' => '\d+'], name: 'KunstmaanNodeBundle_nodes_unschedule_publish', methods: ['POST'])]
     public function unSchedulePublishAction(Request $request, $id): RedirectResponse
     {
+        $this->denyAccessUnlessCsrfTokenValid('node-unschedule-publish', $request);
+
         $this->init($request);
 
         $node = $this->em->getRepository(Node::class)->find($id);
@@ -1119,6 +1125,13 @@ final class NodeAdminController extends AbstractController
     private function dispatch($event, string $eventName): object
     {
         return $this->container->get('event_dispatcher')->dispatch($event, $eventName);
+    }
+
+    private function denyAccessUnlessCsrfTokenValid(string $tokenId, Request $request): void
+    {
+        if (!$this->isCsrfTokenValid($tokenId, $request->request->get('token'))) {
+            throw $this->createAccessDeniedException('Invalid CSRF token.');
+        }
     }
 
     public static function getSubscribedServices(): array

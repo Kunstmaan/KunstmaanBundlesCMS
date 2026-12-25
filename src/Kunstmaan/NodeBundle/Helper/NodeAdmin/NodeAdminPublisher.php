@@ -118,7 +118,7 @@ class NodeAdminPublisher
         $this->em->flush();
 
         // Remove scheduled task
-        $this->unSchedulePublish($nodeTranslation);
+        $this->removeQueuedAction($nodeTranslation);
 
         $this->eventDispatcher->dispatch(
             new NodeEvent($node, $nodeTranslation, $nodeVersion, $page),
@@ -140,7 +140,7 @@ class NodeAdminPublisher
         }
 
         // remove existing first
-        $this->unSchedulePublish($nodeTranslation);
+        $this->removeQueuedAction($nodeTranslation);
 
         $user = $this->tokenStorage->getToken()->getUser();
         $queuedNodeTranslationAction = new QueuedNodeTranslationAction();
@@ -175,7 +175,7 @@ class NodeAdminPublisher
         $this->em->flush();
 
         // Remove scheduled task
-        $this->unSchedulePublish($nodeTranslation);
+        $this->removeQueuedAction($nodeTranslation);
 
         $this->eventDispatcher->dispatch(
             new NodeEvent($node, $nodeTranslation, $nodeVersion, $page),
@@ -197,7 +197,7 @@ class NodeAdminPublisher
         }
 
         // remove existing first
-        $this->unSchedulePublish($nodeTranslation);
+        $this->removeQueuedAction($nodeTranslation);
         $user = $this->tokenStorage->getToken()->getUser();
         $queuedNodeTranslationAction = new QueuedNodeTranslationAction();
         $queuedNodeTranslationAction
@@ -209,15 +209,24 @@ class NodeAdminPublisher
         $this->em->flush();
     }
 
+    /**
+     * @throws AccessDeniedException
+     */
     public function unSchedulePublish(NodeTranslation $nodeTranslation)
     {
-        $queuedNodeTranslationAction = $this->em->getRepository(QueuedNodeTranslationAction::class)
-            ->findOneBy(['nodeTranslation' => $nodeTranslation]);
-
-        if (!\is_null($queuedNodeTranslationAction)) {
-            $this->em->remove($queuedNodeTranslationAction);
-            $this->em->flush();
+        $queuedNodeTranslationAction = $this->findQueuedAction($nodeTranslation);
+        if (null === $queuedNodeTranslationAction) {
+            return;
         }
+
+        $requiredPermission = QueuedNodeTranslationAction::ACTION_UNPUBLISH === $queuedNodeTranslationAction->getAction()
+            ? PermissionMap::PERMISSION_UNPUBLISH
+            : PermissionMap::PERMISSION_PUBLISH;
+        if (false === $this->authorizationChecker->isGranted($requiredPermission, $nodeTranslation->getNode())) {
+            throw new AccessDeniedException();
+        }
+
+        $this->removeQueuedAction($nodeTranslation);
     }
 
     /**
@@ -310,5 +319,22 @@ class NodeAdminPublisher
             FlashTypes::SUCCESS,
             $this->translator->trans('kuma_node.admin.unpublish.flash.success_unpublished')
         );
+    }
+
+    private function findQueuedAction(NodeTranslation $nodeTranslation): ?QueuedNodeTranslationAction
+    {
+        return $this->em->getRepository(QueuedNodeTranslationAction::class)
+            ->findOneBy(['nodeTranslation' => $nodeTranslation]);
+    }
+
+    private function removeQueuedAction(NodeTranslation $nodeTranslation): void
+    {
+        $queuedNodeTranslationAction = $this->findQueuedAction($nodeTranslation);
+        if (null === $queuedNodeTranslationAction) {
+            return;
+        }
+
+        $this->em->remove($queuedNodeTranslationAction);
+        $this->em->flush();
     }
 }

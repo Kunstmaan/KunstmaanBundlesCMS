@@ -16,9 +16,9 @@ with your new prefix.
 ```yaml
 #Example
 access_control:
-    - { path: ^/([^/]*)/vip/login$, role: IS_AUTHENTICATED_ANONYMOUSLY }
-    - { path: ^/([^/]*)/vip/resetting, role: IS_AUTHENTICATED_ANONYMOUSLY }
-    - { path: ^/([^/]*)/vip, role: ROLE_ADMIN }
+    - { path: ^/([^/]*/)?vip/login$, role: PUBLIC_ACCESS }
+    - { path: ^/([^/]*/)?vip/password-reset, role: PUBLIC_ACCESS }
+    - { path: ^/([^/]*/)?vip(/|$), role: ROLE_ADMIN }
 ```
 
 No other configuration is needed to have a custom route for the backend of your

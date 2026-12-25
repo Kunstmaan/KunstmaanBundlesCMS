@@ -38,6 +38,6 @@ security:
             security: false
 
     access_control:
-        - { path: ^/([^/]*)/admin/login$, role: IS_AUTHENTICATED_ANONYMOUSLY }
-        - { path: ^/([^/]*)/admin/password-reset, role: IS_AUTHENTICATED_ANONYMOUSLY }
-        - { path: ^/([^/]*)/admin, role: ROLE_ADMIN }
+        - { path: ^/([^/]*/)?admin/login$, role: IS_AUTHENTICATED_ANONYMOUSLY }
+        - { path: ^/([^/]*/)?admin/password-reset, role: IS_AUTHENTICATED_ANONYMOUSLY }
+        - { path: ^/([^/]*/)?admin(/|$), role: ROLE_ADMIN }

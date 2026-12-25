@@ -204,6 +204,29 @@ class FileHandlerTest extends TestCase
     }
 
     /**
+     * @dataProvider fileNameProvider
+     */
+    public function testGetFileNameReturnsTheSanitisedStoredFileName(string $originalFilename, string $expected)
+    {
+        $media = new Media();
+        $media->setUuid('abc123');
+        $media->setOriginalFilename($originalFilename);
+
+        $this->assertSame($expected, $this->object->getFileName($media));
+    }
+
+    public function fileNameProvider(): array
+    {
+        return [
+            'blacklisted extension' => ['shell.php', 'shell.txt'],
+            'mixed case blacklisted extension' => ['shell.pHp', 'shell.txt'],
+            'path traversal' => ['../../../public/shell.php', 'publicshell.txt'],
+            'allowed extension' => ['Holiday.JPG', 'holiday.jpg'],
+            'no extension' => ['README', 'readme'],
+        ];
+    }
+
+    /**
      * The media is stored under the key of its original file, which is "<uuid>/<filename>". This
      * returns the file name part of that key.
      */

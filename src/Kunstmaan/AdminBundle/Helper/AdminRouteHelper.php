@@ -41,8 +41,10 @@ class AdminRouteHelper
             return false;
         }
 
+        $path = rawurldecode(explode('?', $url, 2)[0]);
+
         // Check if path is part of admin area
-        return preg_match(sprintf(self::$ADMIN_MATCH_REGEX, $this->adminKey), $url) === 1;
+        return preg_match(sprintf(self::$ADMIN_MATCH_REGEX, $this->adminKey), $path) === 1;
     }
 
     /**

@@ -201,6 +201,11 @@ services:
         tags:
             - { name: kernel.event_listener, event: kernel.request, method: onKernelRequest, priority: 1 }
 
+    Kunstmaan\AdminBundle\EventListener\AdminAccessListener:
+        arguments: ['@security.access_map', '@security.authorization_checker', '%kunstmaan_admin.admin_prefix%']
+        tags:
+            - { name: kernel.event_listener, event: kernel.request, method: onKernelRequest, priority: 7 }
+
     kunstmaan_admin.admin_panel.adaptor:
         class: Kunstmaan\AdminBundle\Helper\AdminPanel\DefaultAdminPanelAdaptor
         arguments: ['@security.token_storage', '@security.logout_url_generator']
