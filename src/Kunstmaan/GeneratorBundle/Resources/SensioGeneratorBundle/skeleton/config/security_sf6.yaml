@@ -36,6 +36,6 @@ security:
             security: false
 
     access_control:
-        - { path: ^/([^/]*)/admin/login$, role: PUBLIC_ACCESS }
-        - { path: ^/([^/]*)/admin/password-reset, role: PUBLIC_ACCESS }
-        - { path: ^/([^/]*)/admin, role: ROLE_ADMIN }
+        - { path: ^/([^/]*/)?admin/login$, role: PUBLIC_ACCESS }
+        - { path: ^/([^/]*/)?admin/password-reset, role: PUBLIC_ACCESS }
+        - { path: ^/([^/]*/)?admin(/|$), role: ROLE_ADMIN }
