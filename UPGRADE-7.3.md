@@ -83,6 +83,29 @@ MediaBundle
 - As additional hardening it is strongly recommended to serve the `public/uploads/media/` directory
   with script execution disabled and with an `X-Content-Type-Options: nosniff` response header.
 
+NodeBundle
+----------
+
+- The `KunstmaanNodeBundle_nodes_publish`, `KunstmaanNodeBundle_nodes_unpublish` and
+  `KunstmaanNodeBundle_nodes_unschedule_publish` routes only accept `POST` requests with a valid CSRF token in the
+  `token` parameter. The token ids are `node-publish`, `node-unpublish` and `node-unschedule-publish`.
+
+  The publish and unpublish modals of the page edit screen submit the edit form and don't need changes. If you have
+  overridden the `@KunstmaanNode/NodeAdmin/edit.html.twig` template, replace the link that cancels a scheduled action
+  with a form:
+
+  ```twig
+  <form action="{{ path('KunstmaanNodeBundle_nodes_unschedule_publish', { 'id': node.id}) }}" method="post" class="alert__action">
+      <input type="hidden" name="token" value="{{ csrf_token('node-unschedule-publish') }}"/>
+
+      <button type="submit" class="btn btn-warning btn--raise-on-hover">
+          {{ 'kuma_node.status.button.schedulle_cancel'|trans() }}
+      </button>
+  </form>
+  ```
+
+  Custom links to one of these routes have to be replaced in the same way.
+
 GeneratorBundle
 -----------
 
