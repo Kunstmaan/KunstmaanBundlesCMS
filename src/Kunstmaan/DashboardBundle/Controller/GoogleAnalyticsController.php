@@ -147,20 +147,28 @@ final class GoogleAnalyticsController extends AbstractController
         return $this->render('@KunstmaanDashboard/GoogleAnalytics/setupcontainer.html.twig', $params);
     }
 
-    #[Route(path: '/resetProfile', name: 'KunstmaanDashboardBundle_analytics_resetProfile')]
-    public function resetProfileAction(): RedirectResponse
+    #[Route(path: '/resetProfile', name: 'KunstmaanDashboardBundle_analytics_resetProfile', methods: ['POST'])]
+    public function resetProfileAction(Request $request): RedirectResponse
     {
         $this->denyAccessUnlessGranted('ROLE_SUPER_ADMIN');
+
+        if (!$this->isCsrfTokenValid('google-analytics', $request->request->get('token'))) {
+            throw $this->createAccessDeniedException('Invalid CSRF token.');
+        }
 
         $this->em->getRepository(AnalyticsConfig::class)->resetProfileId();
 
         return $this->redirectToRoute('KunstmaanDashboardBundle_ProfileSelection');
     }
 
-    #[Route(path: '/resetProperty', name: 'KunstmaanDashboardBundle_analytics_resetProperty')]
-    public function resetPropertyAction(): RedirectResponse
+    #[Route(path: '/resetProperty', name: 'KunstmaanDashboardBundle_analytics_resetProperty', methods: ['POST'])]
+    public function resetPropertyAction(Request $request): RedirectResponse
     {
         $this->denyAccessUnlessGranted('ROLE_SUPER_ADMIN');
+
+        if (!$this->isCsrfTokenValid('google-analytics', $request->request->get('token'))) {
+            throw $this->createAccessDeniedException('Invalid CSRF token.');
+        }
 
         $this->em->getRepository(AnalyticsConfig::class)->resetPropertyId();
 
