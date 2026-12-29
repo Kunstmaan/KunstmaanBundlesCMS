@@ -24,7 +24,7 @@ class KunstmaanAdminExtension extends Extension
         $loader->load('services.yml');
         $loader->load('commands.yml');
 
-        $container->setParameter('version_checker.url', 'https://kunstmaancms.be/version-check');
+        $container->setParameter('version_checker.url', 'https://repo.packagist.org/p2/%s.json');
         $container->setParameter('version_checker.timeframe', 60 * 60 * 24);
         $container->setParameter('version_checker.enabled', true);
 

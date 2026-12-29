@@ -161,12 +161,11 @@ services:
         arguments:
             - '@cache.kunstmaan_versioncheck'
             - '@translator'
-            - '@request_stack'
             - '%version_checker.url%'
             - '%version_checker.timeframe%'
             - '%version_checker.enabled%'
             - '%kernel.project_dir%'
-            - '%kunstmaan_admin.website_title%'
+            - '@http_client'
         public: true
 
     cache.kunstmaan_versioncheck:

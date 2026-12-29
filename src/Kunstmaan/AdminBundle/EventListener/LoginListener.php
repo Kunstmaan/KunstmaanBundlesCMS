@@ -37,7 +37,12 @@ class LoginListener
 
         if ($user instanceof UserInterface) {
             $this->logger->info(sprintf('%s successfully logged in to the cms', $user->getUserIdentifier()));
-            $this->versionChecker->periodicallyCheck();
+
+            try {
+                $this->versionChecker->periodicallyCheck();
+            } catch (\Exception $e) {
+                $this->logger->error($e->getMessage(), ['exception' => $e]);
+            }
         }
     }
 }

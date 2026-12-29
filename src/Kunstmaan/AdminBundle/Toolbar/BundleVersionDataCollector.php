@@ -35,7 +35,11 @@ class BundleVersionDataCollector extends AbstractDataCollector
      */
     public function collectData()
     {
-        $this->versionChecker->periodicallyCheck();
+        try {
+            $this->versionChecker->periodicallyCheck();
+        } catch (\Exception $e) {
+            return ['data' => false];
+        }
 
         $cacheItem = $this->cache->getItem(VersionChecker::CACHE_KEY);
         $collectorData = [];
