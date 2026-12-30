@@ -17,6 +17,7 @@ class VersionChecker
     public const CACHE_KEY = 'version_check';
 
     private const FAILURE_CACHE_TIMEFRAME = 300;
+    private const MAX_CONCURRENT_REQUESTS = 10;
     private const USER_AGENT = 'KunstmaanBundlesCMS (+https://github.com/Kunstmaan/KunstmaanBundlesCMS)';
 
     /** @var AdapterInterface */
@@ -121,19 +122,23 @@ class VersionChecker
 
         $bundles = $this->parseComposer();
 
-        $responses = [];
-        foreach ($bundles as $bundle) {
-            $responses[$bundle['name']] = $this->requestPackageMetadata($bundle['name']);
-        }
-
         $data = [];
         $failures = 0;
-        foreach ($bundles as $bundle) {
-            $versions = $this->getPackageVersions($bundle['name'], $responses[$bundle['name']]);
-            if (null === $versions) {
-                ++$failures;
+        foreach (array_chunk($bundles, self::MAX_CONCURRENT_REQUESTS) as $chunk) {
+            $isUnavailable = $failures > 0 && $failures === \count($data);
+
+            $responses = [];
+            foreach ($chunk as $bundle) {
+                $responses[$bundle['name']] = $isUnavailable ? null : $this->requestPackageMetadata($bundle['name']);
             }
-            $data[] = $this->resolveStatus($bundle, $versions);
+
+            foreach ($chunk as $bundle) {
+                $versions = $this->getPackageVersions($bundle['name'], $responses[$bundle['name']]);
+                if (null === $versions) {
+                    ++$failures;
+                }
+                $data[] = $this->resolveStatus($bundle, $versions);
+            }
         }
 
         if ($failures === \count($bundles)) {

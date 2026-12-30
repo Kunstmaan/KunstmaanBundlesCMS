@@ -225,6 +225,50 @@ class VersionCheckTest extends TestCase
         yield 'package not found' => [404, 86400];
     }
 
+    public function testConcurrentRequestsAreLimited()
+    {
+        $active = $maxActive = 0;
+        $client = new MockHttpClient(function (string $method, string $url) use (&$active, &$maxActive) {
+            $maxActive = max($maxActive, ++$active);
+            $body = json_encode(['packages' => [basename(\dirname($url)) . '/' . basename($url, '.json') => [['version' => '7.3.1']]]]);
+
+            return new MockResponse((static function () use ($body, &$active) {
+                yield $body;
+                --$active;
+            })());
+        });
+
+        $result = $this->createVersionCheckerWithBundles(25, $client)->check();
+
+        $this->assertSame(array_fill(0, 25, 'UP_TO_DATE'), array_column($result, 'status'));
+        $this->assertSame(25, $client->getRequestsCount());
+        $this->assertSame(10, $maxActive);
+        $this->assertSame(0, $active);
+    }
+
+    public function testRemainingRequestsAreSkippedWhenTheRepositoryIsUnavailable()
+    {
+        $client = new MockHttpClient(static fn () => new MockResponse('', ['http_code' => 503]));
+
+        $this->assertFalse($this->createVersionCheckerWithBundles(25, $client)->check());
+        $this->assertSame(10, $client->getRequestsCount());
+    }
+
+    private function createVersionCheckerWithBundles(int $count, MockHttpClient $client): VersionChecker
+    {
+        $versionChecker = $this->getMockBuilder(VersionChecker::class)
+            ->setConstructorArgs([$this->cache, $this->translator, 'https://repo.example.com/%s.json', 300, true, 'project_dir', $client])
+            ->onlyMethods(['parseComposer'])
+            ->getMock()
+        ;
+        $versionChecker->method('parseComposer')->willReturn(array_map(
+            static fn (int $i) => ['name' => 'kunstmaan/bundle-' . $i, 'version' => '7.3.1', 'reference' => 'abc'],
+            range(1, $count)
+        ));
+
+        return $versionChecker;
+    }
+
     /**
      * @dataProvider latestVersionProvider
      */
