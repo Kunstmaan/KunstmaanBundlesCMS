@@ -1,0 +1,49 @@
+{
+  "packages": [
+    {
+      "name": "kunstmaan/admin-bundle",
+      "version": "7.3.1",
+      "source": {
+        "type": "git",
+        "url": "https://github.com/Kunstmaan/KunstmaanAdminBundle.git",
+        "reference": "1111111111111111111111111111111111111111"
+      }
+    },
+    {
+      "name": "kunstmaan/node-bundle",
+      "version": "v7.3.2",
+      "source": {
+        "type": "git",
+        "url": "https://github.com/Kunstmaan/KunstmaanNodeBundle.git",
+        "reference": "2222222222222222222222222222222222222222"
+      }
+    },
+    {
+      "name": "kunstmaan/media-bundle",
+      "version": "7.3.x-dev",
+      "source": {
+        "type": "git",
+        "url": "https://github.com/Kunstmaan/KunstmaanMediaBundle.git",
+        "reference": "3333333333333333333333333333333333333333"
+      }
+    },
+    {
+      "name": "kunstmaan/seo-bundle",
+      "version": "7.3.0",
+      "source": {
+        "type": "git",
+        "url": "https://github.com/Kunstmaan/KunstmaanSeoBundle.git",
+        "reference": "4444444444444444444444444444444444444444"
+      }
+    },
+    {
+      "name": "symfony/http-client",
+      "version": "v7.4.0",
+      "source": {
+        "type": "git",
+        "url": "https://github.com/symfony/http-client.git",
+        "reference": "5555555555555555555555555555555555555555"
+      }
+    }
+  ]
+}
