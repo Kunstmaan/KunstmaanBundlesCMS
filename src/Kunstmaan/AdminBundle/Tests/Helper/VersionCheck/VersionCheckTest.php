@@ -147,7 +147,6 @@ class VersionCheckTest extends TestCase
                     ['version' => '7.3.2', 'version_normalized' => '7.3.2.0', 'time' => '2026-08-01T10:00:00+00:00', 'source' => ['type' => 'git', 'reference' => 'aaaa732']],
                 ]),
                 'https://repo.example.com/p2/kunstmaan/node-bundle.json' => $this->createPackagistResponse('kunstmaan/node-bundle', [
-                    ['version' => '7.4.0', 'version_normalized' => '7.4.0.0', 'time' => '2026-09-01T10:00:00+00:00', 'source' => ['type' => 'git', 'reference' => 'bbbb740']],
                     ['version' => '7.3.2', 'version_normalized' => '7.3.2.0', 'time' => '2026-08-01T10:00:00+00:00', 'source' => ['type' => 'git', 'reference' => 'bbbb732']],
                 ]),
                 'https://repo.example.com/p2/kunstmaan/media-bundle.json' => $this->createPackagistResponse('kunstmaan/media-bundle', [
@@ -160,7 +159,7 @@ class VersionCheckTest extends TestCase
         $versionChecker = new VersionChecker($this->cache, $this->translator, 'https://repo.example.com/p2/%s.json', 300, true, __DIR__ . '/testdata/composer_tagged', $client);
 
         $expected = [
-            ['name' => 'kunstmaan/admin-bundle', 'version' => '7.3.1', 'reference' => '1111111111111111111111111111111111111111', 'status' => 'TO_UPDATE', 'new_version' => '7.3.10', 'new_reference' => 'aaaa7310', 'new_date' => '2026-08-15T10:00:00+00:00'],
+            ['name' => 'kunstmaan/admin-bundle', 'version' => '7.3.1', 'reference' => '1111111111111111111111111111111111111111', 'status' => 'TO_UPDATE', 'new_version' => '7.4.0', 'new_reference' => 'aaaa740', 'new_date' => '2026-09-01T10:00:00+00:00'],
             ['name' => 'kunstmaan/node-bundle', 'version' => 'v7.3.2', 'reference' => '2222222222222222222222222222222222222222', 'status' => 'UP_TO_DATE'],
             ['name' => 'kunstmaan/media-bundle', 'version' => '7.3.x-dev', 'reference' => '3333333333333333333333333333333333333333', 'status' => 'UNKNOWN'],
             ['name' => 'kunstmaan/seo-bundle', 'version' => '7.3.0', 'reference' => '4444444444444444444444444444444444444444', 'status' => 'UNKNOWN'],
@@ -226,6 +225,34 @@ class VersionCheckTest extends TestCase
     }
 
     /**
+     * @dataProvider latestVersionProvider
+     */
+    public function testLatestVersion(string $installedVersion, array $releasedVersions, ?string $expectedVersion)
+    {
+        $response = $this->createPackagistResponse('kunstmaan/admin-bundle', array_map(static fn (string $version) => ['version' => $version], $releasedVersions));
+        $versionChecker = $this->getMockBuilder(VersionChecker::class)
+            ->setConstructorArgs([$this->cache, $this->translator, 'https://repo.example.com/%s.json', 300, true, 'project_dir', new MockHttpClient($response)])
+            ->onlyMethods(['parseComposer'])
+            ->getMock()
+        ;
+        $versionChecker->method('parseComposer')->willReturn([['name' => 'kunstmaan/admin-bundle', 'version' => $installedVersion, 'reference' => 'abc']]);
+
+        $result = $versionChecker->check()[0];
+
+        $this->assertSame(null === $expectedVersion ? 'UP_TO_DATE' : 'TO_UPDATE', $result['status']);
+        $this->assertSame($expectedVersion, $result['new_version'] ?? null);
+    }
+
+    public function latestVersionProvider(): iterable
+    {
+        yield 'newer patch' => ['7.3.2', ['7.3.10', '7.3.9', '7.3.2'], '7.3.10'];
+        yield 'newer minor on the last patch' => ['7.2.1', ['7.3.3', '7.2.1'], '7.3.3'];
+        yield 'newer major on the last minor' => ['6.4.5', ['7.3.3', '6.4.5'], '7.3.3'];
+        yield 'older minor released last' => ['7.3.3', ['7.2.2', '7.3.3', '7.2.1'], null];
+        yield 'newer pre-release only' => ['7.3.3', ['7.4.0-RC1', '7.3.3'], null];
+    }
+
+    /**
      * @dataProvider unexpectedMetadataProvider
      */
     public function testCheckWithUnexpectedMetadata(string $body, array|false $expected)
@@ -258,7 +285,7 @@ class VersionCheckTest extends TestCase
         yield 'version key missing' => [$body([['number' => '7.3.2']]), false];
         yield 'version is an array' => [$body([['version' => ['major' => 7]]]), false];
         yield 'version format changed' => [$body([['version' => 'release-7.3.2']]), ['status' => 'UNKNOWN']];
-        yield 'installed minor not listed' => [$body([['version' => '9.0.0']]), ['status' => 'UNKNOWN']];
+        yield 'only older versions listed' => [$body([['version' => '7.3.0'], ['version' => '7.2.9']]), ['status' => 'UNKNOWN']];
         yield 'invalid entries are skipped' => [$body([null, 'foo', ['version' => '7.3.2']]), $update];
         yield 'invalid time and source' => [$body([['version' => '7.3.2', 'time' => 'not a date', 'source' => 'foo']]), $update];
         yield 'time and reference are arrays' => [$body([['version' => '7.3.2', 'time' => ['foo'], 'source' => ['reference' => ['foo']]]]), $update];

@@ -234,26 +234,22 @@ class VersionChecker
     private function resolveStatus(array $bundle, ?array $versions): array
     {
         $installedVersion = ltrim($bundle['version'], 'v');
-        if (!$versions || !preg_match('/^(\d+\.\d+\.)\d+$/', $installedVersion, $matches)) {
+        if (!$versions || !preg_match('/^\d+\.\d+\.\d+$/', $installedVersion)) {
             return $bundle + ['status' => 'UNKNOWN'];
         }
 
         $latest = null;
         foreach ($versions as $version) {
-            if (!str_starts_with($version['version'], $matches[1])) {
-                continue;
-            }
-
             if (null === $latest || version_compare($version['version'], $latest['version'], '>')) {
                 $latest = $version;
             }
         }
 
-        if (null === $latest) {
+        if (version_compare($latest['version'], $installedVersion, '<')) {
             return $bundle + ['status' => 'UNKNOWN'];
         }
 
-        if (!version_compare($latest['version'], $installedVersion, '>')) {
+        if (version_compare($latest['version'], $installedVersion, '=')) {
             return $bundle + ['status' => 'UP_TO_DATE'];
         }
 
