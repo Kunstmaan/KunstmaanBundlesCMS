@@ -136,8 +136,9 @@ class VersionCheckTest extends TestCase
     public function testCheck()
     {
         $requestedUrls = [];
-        $client = new MockHttpClient(function (string $method, string $url) use (&$requestedUrls) {
+        $client = new MockHttpClient(function (string $method, string $url, array $options) use (&$requestedUrls) {
             $requestedUrls[] = $method . ' ' . $url;
+            $this->assertContains('User-Agent: KunstmaanBundlesCMS (+https://github.com/Kunstmaan/KunstmaanBundlesCMS)', $options['headers']);
 
             return match ($url) {
                 'https://repo.example.com/p2/kunstmaan/admin-bundle.json' => $this->createPackagistResponse('kunstmaan/admin-bundle', [

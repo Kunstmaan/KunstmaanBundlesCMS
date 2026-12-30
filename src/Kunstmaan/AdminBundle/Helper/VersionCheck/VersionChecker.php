@@ -17,6 +17,7 @@ class VersionChecker
     public const CACHE_KEY = 'version_check';
 
     private const FAILURE_CACHE_TIMEFRAME = 300;
+    private const USER_AGENT = 'KunstmaanBundlesCMS (+https://github.com/Kunstmaan/KunstmaanBundlesCMS)';
 
     /** @var AdapterInterface */
     private $cache;
@@ -174,7 +175,11 @@ class VersionChecker
     private function requestPackageMetadata(string $packageName): ?ResponseInterface
     {
         try {
-            return $this->httpClient->request('GET', str_replace('%s', $packageName, $this->webserviceUrl), ['timeout' => 3, 'max_duration' => 5]);
+            return $this->httpClient->request('GET', str_replace('%s', $packageName, $this->webserviceUrl), [
+                'headers' => ['User-Agent' => self::USER_AGENT],
+                'timeout' => 3,
+                'max_duration' => 5,
+            ]);
         } catch (ExceptionInterface $e) {
             return null;
         }
